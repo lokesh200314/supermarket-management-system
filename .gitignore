@@ -1,0 +1,22 @@
+# Dependencies & build output
+node_modules/
+dist/
+build/
+coverage/
+
+# Environment variables & secrets (never commit real credentials)
+.env
+.env.*
+!.env.example
+
+# Platform & temporary uploaded assets
+.aistudio/
+public/assets/aistudio/
+
+# Logs & OS / IDE files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
