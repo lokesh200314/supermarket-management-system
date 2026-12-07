@@ -526,7 +526,7 @@ export const SalesReturnsView: React.FC<SalesReturnsViewProps> = ({
                       }
                       options={REFUND_METHOD_OPTIONS}
                     />
-                    <label className="flex min-h-[42px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[12px] sm:h-[38px] sm:min-h-0">
+                    <label className="flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[12px] sm:h-[38px] sm:min-h-0">
                       <input
                         type="checkbox"
                         checked={restock}

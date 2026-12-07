@@ -19,6 +19,28 @@
     color: #18181b;
     -webkit-tap-highlight-color: transparent;
   }
+
+  /* Ensure consistent pointer feedback across all interactive controls in Tailwind v4 */
+  a[href],
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  select:not(:disabled),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  summary,
+  label:has(> input[type="checkbox"]:not(:disabled)),
+  label:has(> input[type="radio"]:not(:disabled)) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [role="button"][aria-disabled="true"],
+  select:disabled,
+  input:disabled,
+  textarea:disabled,
+  label:has(> input:disabled) {
+    cursor: not-allowed;
+  }
 }
 
 /* Hide scrollbar on horizontal mobile tab strips while keeping swipe scroll */

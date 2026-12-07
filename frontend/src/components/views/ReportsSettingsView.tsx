@@ -1062,7 +1062,7 @@ export const ReportsSettingsView: React.FC<ReportsSettingsViewProps> = ({
             />
           </div>
 
-          <label className="flex items-center gap-2.5 rounded-xl bg-slate-50 px-3.5 py-2.5 text-[12.5px]">
+          <label className="flex cursor-pointer items-center gap-2.5 rounded-xl bg-slate-50 px-3.5 py-2.5 text-[12.5px]">
             <input
               type="checkbox"
               disabled={!canSettings}
