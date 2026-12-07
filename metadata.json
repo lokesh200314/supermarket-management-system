@@ -1,6 +1,0 @@
-{
-  "name": "E.T.H.A.N Workspace",
-  "description": "Modern enterprise workspace and meetings management interface with clean modular architecture.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

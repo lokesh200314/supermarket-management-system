@@ -2,92 +2,108 @@
 
 A full-stack single-store Indian Supermarket Management System with USB barcode POS billing, CGST/SGST tax invoices, split payments (Cash / UPI / Card), FIFO batch & expiry inventory tracking, purchasing, returns, expenses, financial reporting, and Role-Based Access Control (Owner, Admin, Cashier, Inventory Staff).
 
-## Project Structure
+## Project Architecture
 
-Cleanly separated into **Frontend**, **Backend**, **Database**, and **Shared** layers with zero circular dependencies or merge conflicts:
+The repository is cleanly split into two standalone applications (`backend/` and `frontend/`) orchestrated from the root via `concurrently`:
 
 ```text
-.
-├── index.html                        # Vite SPA entry point
-├── server.ts                         # Express + Vite unified server entry (port 3000)
-├── package.json                      # Scripts & dependencies
-├── tsconfig.json                     # TypeScript config + path aliases
-├── vite.config.ts                    # Vite + React + Tailwind CSS v4 config
-├── .env.example                      # Environment variable template (copy to .env)
-└── src/
-    ├── frontend/                     # React 19 + Tailwind CSS v4 + Motion UI
-    │   ├── main.tsx                  # React root entry
-    │   ├── App.tsx                   # Workspace shell & section navigation
-    │   ├── index.css                 # Tailwind CSS v4 & pastel theme styling
-    │   ├── config/
-    │   │   └── firebase.ts           # Firebase Web Auth client initialization
-    │   ├── context/
-    │   │   └── AuthContext.tsx       # Auth state + Bearer-token API client
-    │   └── components/
-    │       ├── auth/SignInScreen.tsx
-    │       ├── common/AppLogo.tsx
-    │       ├── layout/               # Sidebar & sculpted folder-tab header
-    │       ├── ui/                   # Reusable TextInput, TextareaInput, SelectInput & DataTable
-    │       └── views/                # Dashboard, POS, Products, Inventory, Purchasing, Sales, Reports
-    │
-    ├── backend/                      # Express REST API + Business Logic
-    │   ├── config/
-    │   │   └── firebaseAdmin.ts      # Firebase Admin SDK JWT verification
-    │   ├── middleware/
-    │   │   └── auth.ts               # Bearer token verification & RBAC middleware
-    │   ├── rbac/
-    │   │   └── permissions.ts        # Role permission matrix (Owner/Admin/Cashier/Inventory)
-    │   ├── routes/
-    │   │   └── apiV1.ts              # Versioned /api/v1 endpoints with Zod validation
-    │   └── services/
-    │       └── supermarketService.ts # Transactional POS checkout, GST, FIFO stock, reports
-    │
-    ├── db/                           # PostgreSQL + Drizzle ORM
-    │   ├── index.ts                  # pg.Pool connection & Drizzle instance
-    │   ├── schema.ts                 # 19 normalized PostgreSQL tables
-    │   └── drizzle.config.ts         # Drizzle Kit configuration
-    │
-    └── shared/                       # Cross-layer TypeScript contracts
-        └── types/
-            └── supermarket.ts        # Shared DTOs & INR currency formatter
+supermarket-management-system/
+├── package.json                  # Root orchestrator (concurrently run, build, lint, db)
+├── backend/                      # Standalone Express + TypeScript + PostgreSQL API (:3000)
+│   ├── package.json
+│   ├── tsconfig.json
+│   ├── .env.example
+│   └── src/
+│       ├── server.ts             # Express bootstrap, CORS, security headers, /health, /api/v1
+│       ├── config/
+│       │   ├── firebaseAdmin.ts  # Firebase Admin JWT verification
+│       │   └── firebaseConfig.json
+│       ├── db/
+│       │   ├── index.ts          # pg.Pool + Drizzle ORM instance
+│       │   ├── schema.ts         # 19 PostgreSQL tables
+│       │   └── drizzle.config.ts # Drizzle Kit config
+│       ├── middleware/
+│       │   └── auth.ts           # Dual auth (local HMAC token + Firebase ID token) & RBAC
+│       ├── rbac/
+│       │   └── permissions.ts    # Role permission matrix
+│       ├── routes/
+│       │   ├── index.ts          # /api/v1 router aggregator
+│       │   ├── auth.routes.ts    # /api/v1/auth/*
+│       │   ├── dashboard.routes.ts
+│       │   ├── catalog.routes.ts # /categories, /products
+│       │   ├── inventory.routes.ts
+│       │   ├── purchasing.routes.ts
+│       │   ├── sales.routes.ts   # /pos/sessions/*, /sales/*, /customers
+│       │   └── admin.routes.ts   # /expenses, /reports, /users, /settings, /audit-logs
+│       ├── services/
+│       │   └── supermarketService.ts
+│       └── utils/
+│           ├── http.ts           # Standard error & ID param helpers
+│           └── localAuth.ts      # scrypt password hashing & HMAC tokens
+│
+└── frontend/                     # Standalone React 19 + Vite + Tailwind CSS v4 SPA (:5173)
+    ├── package.json
+    ├── tsconfig.json
+    ├── vite.config.ts            # Proxies /api -> http://localhost:3000
+    ├── index.html
+    └── src/
+        ├── main.tsx              # BrowserRouter entry
+        ├── App.tsx               # AuthProvider + declarative Routes
+        ├── index.css             # Tailwind v4 & theme styles
+        ├── config/
+        │   ├── firebase.ts       # Firebase Web Auth client
+        │   └── firebaseConfig.json
+        ├── context/
+        │   └── AuthContext.tsx   # Email/Password + Google auth state & API client
+        ├── routes/
+        │   ├── routeConfig.ts    # Centralized route definitions, icons & permissions
+        │   └── RouteGuards.tsx   # RequireAuth, PublicOnlyRoute, RequirePermission, 404
+        ├── types/
+        │   └── supermarket.ts    # Frontend DTOs & INR formatter
+        └── components/
+            ├── auth/SignInScreen.tsx
+            ├── common/AppLogo.tsx
+            ├── layout/           # WorkspaceLayout, Sidebar, TopHeaderTab, MobileBottomNav
+            ├── ui/               # DataTable, TextInput, SelectInput
+            └── views/            # Dashboard, POS, Products, Inventory, Purchasing, Sales, Reports
 ```
 
-## Tech Stack
+## Setup & Running
 
-- **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS v4, Motion (`motion/react`), Lucide React Icons
-- **Backend:** Node.js, Express 4, TypeScript (`tsx`), Zod (request validation)
-- **Database:** PostgreSQL (`pg` connection pool) + Drizzle ORM & Drizzle Kit (19 normalized tables)
-- **Authentication & RBAC:** Firebase Auth (Google Sign-In client SDK) + Firebase Admin SDK (server-side ID token verification) + PostgreSQL role mapping
-
-## Local Setup & Database Connection
-
-1. **Install dependencies:**
+1. **Install dependencies (root + backend + frontend):**
    ```bash
-   npm install
+   npm run install:all
    ```
 
-2. **Configure environment variables:**
+2. **Configure environment (`backend/.env`):**
    ```bash
-   cp .env.example .env
+   cp backend/.env.example backend/.env
    ```
-   Fill in your PostgreSQL credentials (`DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`) in `.env`.
+   Fill in your PostgreSQL credentials (`DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`) and `AUTH_SECRET`.
 
-3. **Push the PostgreSQL schema (creates all 19 tables):**
+3. **Push PostgreSQL schema:**
    ```bash
    npm run db:push
    ```
 
-4. **Configure Firebase Authentication:**
-   Update `firebase-applet-config.json` with your Firebase project config and enable Google Sign-In in the Firebase Console.
-
-5. **Run in development:**
+4. **Run both Frontend & Backend concurrently (from root):**
    ```bash
    npm run dev
    ```
-   Opens on `http://localhost:3000` (Express `/api/v1` backend + Vite frontend middleware).
+   - **Frontend (Vite):** `http://localhost:5173` (proxies `/api/*` to backend)
+   - **Backend (Express API):** `http://localhost:3000`
 
-6. **Build & run for production:**
+5. **Or run Frontend & Backend separately in two terminals:**
    ```bash
+   # Terminal 1 - Backend API
+   cd backend && npm run dev
+
+   # Terminal 2 - Frontend App
+   cd frontend && npm run dev
+   ```
+
+6. **Typecheck & Build:**
+   ```bash
+   npm run lint
    npm run build
-   npm start
    ```
