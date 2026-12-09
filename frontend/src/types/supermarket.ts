@@ -7,7 +7,8 @@ export type NavSectionId =
   | 'inventory'
   | 'purchasing'
   | 'sales'
-  | 'reports';
+  | 'reports'
+  | 'ai';
 
 export interface AuthUser {
   id: number;

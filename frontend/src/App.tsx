@@ -9,6 +9,8 @@ import {
   useWorkspaceContext,
   WorkspaceLayout,
 } from './components/layout/WorkspaceLayout';
+import { Toaster } from './components/ui/Toaster';
+import { AiAssistantView } from './components/views/AiAssistantView';
 import { DashboardView } from './components/views/DashboardView';
 import { InventoryView } from './components/views/InventoryView';
 import { PosView } from './components/views/PosView';
@@ -172,6 +174,15 @@ function AppRoutes() {
             }
           />
 
+          <Route
+            path="/ai"
+            element={
+              <RequirePermission permissionsAny={routePermissions('ai')}>
+                <AiAssistantView />
+              </RequirePermission>
+            }
+          />
+
           <Route path="*" element={<NotFoundView />} />
         </Route>
       </Route>
@@ -186,6 +197,7 @@ export default function App() {
   return (
     <AuthProvider>
       <AppRoutes />
+      <Toaster />
     </AuthProvider>
   );
 }

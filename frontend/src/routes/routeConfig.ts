@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   BarChart3,
+  Bot,
   Boxes,
   LayoutGrid,
   Package,
@@ -81,6 +82,21 @@ export const APP_ROUTES: AppRouteMeta[] = [
       'audit:view',
     ],
     icon: BarChart3,
+  },
+  {
+    id: 'ai',
+    path: '/ai',
+    title: 'AI',
+    shortLabel: 'AI',
+    permissionsAny: [
+      'dashboard:view',
+      'pos:checkout',
+      'products:view',
+      'inventory:view',
+      'sales:view',
+      'purchases:view',
+    ],
+    icon: Bot,
   },
 ];
 
